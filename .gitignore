@@ -1,0 +1,21 @@
+__pycache__/
+.DS_Store
+
+# Local vendor software and printer descriptions
+/vendor/
+rastertolabel
+*.run
+*.deb
+*.ppd
+*.ppd.*
+!/itpp941.ppd
+
+# Print jobs and comparison captures may contain private data
+*.ras
+*.bin
+*.vendor
+*.log
+*.pdf
+*.png
+!/previews/labels/w283h283-1.png
+!/previews/labels/w288h432-1.png
