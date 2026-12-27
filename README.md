@@ -14,14 +14,14 @@ driver. Only the optional vendor comparison requires a compatible Munbyn binary.
 
 | Architecture | Physical printer testing |
 | --- | --- |
-| AMD64 (x86_64) | Printed 4×6 labels on Ubuntu 26.04 using pre-rendered output sent as raw jobs. |
+| AMD64 (x86_64) | Ubuntu 26.04 printed raw labels. The installed alpha filter also completed a normal PDF job over USB. |
 | ARM64 (aarch64) | Expected to work. Physical printing remains unverified. |
 
 GitHub Actions runs offline tests on native Ubuntu 24.04 runners for both
 architectures. The tests exercise raster conversion, PPD validation, PDF
 rendering for both label sizes, preview generation and staged installation.
-They also simulate macOS setup commands. USB printing and automatic filtering
-through a shared queue still need end-to-end testing on each target setup.
+They also simulate macOS setup commands. See [USB validation](docs/usb-validation.md) for the hardware test.
+Network printing through the independent filter remains unverified.
 
 ## License and contributions
 
@@ -132,7 +132,7 @@ name in `sudo lpadmin -h localhost -x Munbyn_IPP`.
 
 On Ubuntu with the offline test dependencies and dpkg installed, run
 `./scripts/build-deb.sh` from the checkout. Install the resulting package
-with `sudo apt install ./dist/munbyn-itpp941_0.1.0~alpha.1_all.deb`.
+with `sudo apt install ./dist/munbyn-itpp941_0.1.0.alpha.1_all.deb`.
 The package leaves existing queues unchanged.
 
 ## Maintainer releases

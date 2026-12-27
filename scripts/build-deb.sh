@@ -12,4 +12,5 @@ DESTDIR="$root" ./install.sh
 install -Dm644 LICENSE "$root/usr/share/doc/munbyn-itpp941/copyright"
 install -m644 README.md "$root/usr/share/doc/munbyn-itpp941/"
 { echo "Version: $version"; cat debian/control; } > "$root/DEBIAN/control"
-dpkg-deb --root-owner-group --build "$root" "dist/munbyn-itpp941_${version}_all.deb"
+filename=$(printf "%s" "$version" | tr "~+" ".-")
+dpkg-deb --root-owner-group --build "$root" "dist/munbyn-itpp941_${filename}_all.deb"
