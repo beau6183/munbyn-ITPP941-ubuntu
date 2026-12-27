@@ -5,7 +5,27 @@ permissions:
   contents: read
 
 jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build one package for both runners
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-pil
+          ./scripts/build-deb.sh "0.1.0~alpha.1+git${GITHUB_RUN_NUMBER}"
+          cd dist
+          sha256sum *.deb > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deb
+          path: dist/
+          if-no-files-found: error
+
   offline:
+    needs: build
     name: Offline tests (${{ matrix.arch }})
     strategy:
       fail-fast: false
@@ -21,17 +41,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Verify architecture and install distribution packages
+      - uses: actions/download-artifact@v4
+        with:
+          name: deb
+          path: dist
+      - name: Verify architecture, install, render and purge
         run: |
           test "$(dpkg --print-architecture)" = "${{ matrix.arch }}"
+          (cd dist && sha256sum -c SHA256SUMS)
           sudo apt-get update
-          sudo apt-get install -y cups cups-filters ghostscript python3-pil
-      - name: Test the filter and render both label sizes
-        run: |
-          export PATH=/usr/sbin:/usr/bin:/bin
-          ./offline.sh
-          DESTDIR="$RUNNER_TEMP/stage" ./install.sh
-          test -x "$RUNNER_TEMP/stage/usr/lib/cups/filter/itpp941.py"
-          test -s "$RUNNER_TEMP/stage/usr/share/ppd/itpp941/itpp941.ppd"
-      - name: Test setup logic with simulated macOS commands
-        run: bash test-setup-macos.sh
+          ./scripts/test-package.sh
