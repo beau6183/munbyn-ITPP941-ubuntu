@@ -1,7 +1,9 @@
 # Munbyn ITPP941 on Ubuntu
 
 Experimental CUPS filter for the 203 dpi model. Tested offline on Ubuntu 26.04
-x86_64. No physical print or live scheduler test yet.
+x86_64. A physical ITPP941 printed 4×6 labels from pre-rendered output
+submitted as raw jobs. Automatic filtering through a shared queue still
+needs end-to-end testing.
 
 This independent project is unaffiliated with Munbyn. Munbyn does not
 endorse or support it. All trademarks belong to their respective owners.
@@ -71,3 +73,42 @@ After checking stock and pending jobs, use a separate unshared test queue
 with the existing USB URI and this PPD. Keep the original queue intact.
 For rollback remove only the new test queue and the two installed files
 listed in install.sh if they were newly created.
+
+## Connect a Mac to a shared Ubuntu queue
+
+Use this procedure after the Ubuntu queue prints correctly and is shared
+on your trusted network. The project's PPD belongs on Ubuntu because it
+calls the Linux filter `itpp941.py`. A Mac can query the shared queue over
+IPP for supported paper sizes and formats. The server selects the filter.
+
+If macOS offers AirPrint, try it first. If Auto Select chooses Generic
+PostScript, you can try [CUPS driverless setup](https://www.cups.org/doc/sharing.html)
+instead. This procedure has not yet been verified end to end on macOS.
+
+Run the following from the project directory on the Mac as your regular
+user. The first command checks discovery and connectivity without adding
+a printer. The second lets you review and confirm the installation.
+
+```sh
+./setup-macos.sh --dry-run
+./setup-macos.sh
+```
+
+Choose the number for your trusted server. Bonjour may list both IPPS
+(encrypted) and IPP for one printer. Prefer IPPS when available. The script
+checks printer attributes and looks for a local connection to the same
+host, port and queue over either protocol. Existing connections keep their
+current driver and protocol. Only adding a new queue requires sudo. The
+script never sends a test page.
+
+If discovery fails, use the server's DNS name or IPv4 address and the
+exact queue name from `lpstat -p` on Ubuntu. Replace the example values.
+
+```sh
+./setup-macos.sh --uri ipp://printserver.local:631/printers/Munbyn_ITPP941 --name Munbyn_IPP
+```
+
+If the local name is taken, choose another with `--name`. Check the
+paper size in the print dialog before printing. For shipping labels,
+select 4×6 inches. To remove a queue you created, substitute its local
+name in `sudo lpadmin -h localhost -x Munbyn_IPP`.
