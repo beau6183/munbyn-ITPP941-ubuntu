@@ -37,6 +37,8 @@ jobs:
           ./scripts/build-deb.sh "${{ steps.version.outputs.version }}"
           cd dist
           sha256sum *.deb > SHA256SUMS
+      - name: Verify signed APT download with an ephemeral key
+        run: ./scripts/test-apt.sh dist/*.deb
       - uses: actions/upload-artifact@v4
         with:
           name: deb

@@ -164,3 +164,10 @@ produce prereleases. The workflow waits for both native package tests,
 attests the tested deb and publishes it with generated notes, an SPDX
 inventory and checksums. Verify a download with `sha256sum -c SHA256SUMS`
 and `gh attestation verify *.deb --repo beau6183/munbyn-ITPP941-ubuntu`.
+
+## Signed updates
+
+[APT publishing and subscription guide](docs/apt.md). This optional feed
+requires a maintainer to configure signing and deploy GitHub Pages first.
+Use the release downloads until the repository URL and fingerprint are
+announced. CI tests signing and package retrieval with an ephemeral key.

@@ -1,0 +1,67 @@
+name: Publish signed APT repository
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Released version to serve (including v)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apt-pages
+  cancel-in-progress: false
+
+jobs:
+  sign:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    environment: apt
+    permissions:
+      contents: read
+      attestations: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Confirm release identity and provenance
+        env:
+          TAG: ${{ inputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(./scripts/version.sh "$TAG")
+          gh release download "$TAG" -D dist -p '*.deb' -p SHA256SUMS
+          (cd dist && sha256sum -c SHA256SUMS)
+          test "$(dpkg-deb -f dist/*.deb Version)" = "$version"
+          gh attestation verify dist/*.deb --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/driver.yml" \
+            --source-digest "$(git rev-list -n 1 "$TAG")"
+      - name: Sign metadata with the dedicated repository key
+        env:
+          APT_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}
+          APT_KEY_PASSPHRASE: ${{ secrets.APT_KEY_PASSPHRASE }}
+          FINGERPRINT: ${{ vars.APT_KEY_FINGERPRINT }}
+        run: |
+          export GNUPGHOME=$(mktemp -d)
+          trap 'gpgconf --kill gpg-agent; rm -rf "$GNUPGHOME"' EXIT
+          printf '%s\n' "$APT_SIGNING_KEY" | gpg --batch --import
+          unset APT_SIGNING_KEY
+          ./scripts/build-apt.sh dist/*.deb public "$FINGERPRINT"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+  publish:
+    needs: sign
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
