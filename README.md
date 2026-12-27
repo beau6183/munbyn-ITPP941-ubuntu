@@ -134,3 +134,14 @@ On Ubuntu with the offline test dependencies and dpkg installed, run
 `./scripts/build-deb.sh` from the checkout. Install the resulting package
 with `sudo apt install ./dist/munbyn-itpp941_0.1.0~alpha.1_all.deb`.
 The package leaves existing queues unchanged.
+
+## Maintainer releases
+
+Every build uploads a Debian package and SHA-256 checksum to Actions.
+To publish, run **Driver tests → Run workflow** on main with a new tag
+such as `v0.1.0-alpha.1`, or push a version tag on the intended commit.
+Leaving the manual input empty runs tests only. Alpha, beta and rc tags
+produce prereleases. The workflow waits for both native package tests,
+attests the tested deb and publishes it with generated notes, an SPDX
+inventory and checksums. Verify a download with `sha256sum -c SHA256SUMS`
+and `gh attestation verify *.deb --repo beau6183/munbyn-ITPP941-ubuntu`.
