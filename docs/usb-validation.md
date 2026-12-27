@@ -36,8 +36,10 @@ lpstat -W all -l -o ITPP941_Test
 
 On Ubuntu 26.04 AMD64, the published 0.1.0 alpha 1 package passed PPD
 validation. CUPS selected itpp941.py for a one-page 4×6 alignment PDF.
-The USB backend sent 124,444 bytes and completed successfully. Visual
-inspection of this specific output is pending.
+The USB backend sent 124,444 bytes and completed successfully. The printed
+label showed all four border corners, legible text, six progressively wider
+bars and distinct lines in all four groups, including the one-dot pattern.
+This visual check does not establish barcode scan quality.
 
 GitHub changed the tilde to a period in the first alpha's download name.
 For that release only, run `sed 's/~/./g' SHA256SUMS | sha256sum -c -`
