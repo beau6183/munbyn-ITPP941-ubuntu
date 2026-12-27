@@ -19,3 +19,4 @@ rastertolabel
 *.png
 !/previews/labels/w283h283-1.png
 !/previews/labels/w288h432-1.png
+/dist/

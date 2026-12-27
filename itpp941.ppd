@@ -7,7 +7,7 @@
 *Manufacturer: "Munbyn"
 *Product: "(ITPP941)"
 *ModelName: "Munbyn ITPP941"
-*ShortNickName: "ITPP941 Offline"
+*ShortNickName: "ITPP941 203 dpi"
 *NickName: "Munbyn ITPP941 203 dpi independent"
 *PSVersion: "(3010.000) 0"
 *LanguageLevel: "3"
@@ -20,20 +20,20 @@
 *cupsFilter: "application/vnd.cups-raster 0 itpp941.py"
 *OpenUI *PageSize/Media Size: PickOne
 *OrderDependency: 10 AnySetup *PageSize
-*DefaultPageSize: w283h283
+*DefaultPageSize: w288h432
 *PageSize w283h283/100 x 100 mm: "<</PageSize[283 283]/ImagingBBox null>>setpagedevice"
 *PageSize w288h432/4 x 6 inches: "<</PageSize[288 432]/ImagingBBox null>>setpagedevice"
 *CloseUI: *PageSize
 *OpenUI *PageRegion/Media Region: PickOne
 *OrderDependency: 10 AnySetup *PageRegion
-*DefaultPageRegion: w283h283
+*DefaultPageRegion: w288h432
 *PageRegion w283h283/100 x 100 mm: "<</PageSize[283 283]/ImagingBBox null>>setpagedevice"
 *PageRegion w288h432/4 x 6 inches: "<</PageSize[288 432]/ImagingBBox null>>setpagedevice"
 *CloseUI: *PageRegion
-*DefaultImageableArea: w283h283
+*DefaultImageableArea: w288h432
 *ImageableArea w283h283: "0 0 283 283"
 *ImageableArea w288h432: "0 0 288 432"
-*DefaultPaperDimension: w283h283
+*DefaultPaperDimension: w288h432
 *PaperDimension w283h283: "283 283"
 *PaperDimension w288h432: "288 432"
 *OpenUI *Resolution/Resolution: PickOne

@@ -67,7 +67,7 @@ the printer applies feed direction.
 
 ## Scope and findings
 
-* Uncompressed CUPS v3 grayscale W only. 100 mm square (default) and 4 by 6
+* Uncompressed CUPS v3 grayscale W only. 100 mm square and 4 by 6 (default)
   inches. Gap 3 mm, density 6, speed 4. No automatic stock detection.
 * The vendor filter crashed at getDeviceUriWithPrinterName when the default
   destination lookup returned null. PRINTER=Munbyn_ITPP941 alone worked in
@@ -127,3 +127,10 @@ If the local name is taken, choose another with `--name`. Check the
 paper size in the print dialog before printing. For shipping labels,
 select 4×6 inches. To remove a queue you created, substitute its local
 name in `sudo lpadmin -h localhost -x Munbyn_IPP`.
+
+## Build a Debian package
+
+On Ubuntu with the offline test dependencies and dpkg installed, run
+`./scripts/build-deb.sh` from the checkout. Install the resulting package
+with `sudo apt install ./dist/munbyn-itpp941_0.1.0~alpha.1_all.deb`.
+The package leaves existing queues unchanged.
