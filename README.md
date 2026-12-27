@@ -167,7 +167,7 @@ and `gh attestation verify *.deb --repo beau6183/munbyn-ITPP941-ubuntu`.
 
 ## Signed updates
 
-[APT publishing and subscription guide](docs/apt.md). This optional feed
-requires a maintainer to configure signing and deploy GitHub Pages first.
-Use the release downloads until the repository URL and fingerprint are
-announced. CI tests signing and package retrieval with an ephemeral key.
+The [optional APT feed](docs/apt.md#subscribe-on-ubuntu) is live and
+currently distributes experimental releases. Follow the guide to verify
+the signing key and subscribe. Installing the standalone package does
+not automatically subscribe you to updates.

@@ -1,7 +1,6 @@
 # Signed APT updates
 
-This is an opt-in publishing procedure for maintainers. The Pages endpoint
-is only available after the first deployment. Each deployment replaces the
+The optional feed is live. [Subscribe on Ubuntu](#subscribe-on-ubuntu). Each deployment replaces the
 index and serves a single approved release. Publishing a prerelease makes it
 available to every subscriber. Use a newer stable release for routine updates.
 
@@ -47,9 +46,10 @@ the version, checksum, GitHub provenance and tagged commit before signing.
 It verifies both signatures and deploys the public files via GitHub Pages.
 Use the deployed site URL reported by the workflow.
 
-## Subscribe after deployment
+## Subscribe on Ubuntu
 
-Replace the URL and fingerprint below with verified values. Run the block
+The feed includes experimental packages. Check the fingerprint below
+against a trusted copy before installing the signing key. Run the block
 on Ubuntu. It scopes trust to this feed. APT then offers newer packages on
 normal system updates. This does not enable unattended installation.
 
@@ -57,7 +57,7 @@ normal system updates. This does not enable unattended installation.
 (
 set -eu
 url=https://beau6183.github.io/munbyn-ITPP941-ubuntu
-expected=REPLACE_WITH_VERIFIED_FINGERPRINT
+expected=D2815B11A5225B2F2F3F7E9D780EFF6BA2CDD537
 tmp=$(mktemp)
 trap 'rm -f "$tmp"' EXIT
 curl -fsSL "$url/munbyn.gpg" -o "$tmp"
