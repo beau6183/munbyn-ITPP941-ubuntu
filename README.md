@@ -1,12 +1,27 @@
 # Munbyn ITPP941 on Ubuntu
 
-Experimental CUPS filter for the 203 dpi model. Tested offline on Ubuntu 26.04
-x86_64. A physical ITPP941 printed 4×6 labels from pre-rendered output
-submitted as raw jobs. Automatic filtering through a shared queue still
-needs end-to-end testing.
+Experimental CUPS filter for the Munbyn ITPP941 (203 dpi).
+
+[![Driver tests](https://github.com/beau6183/munbyn-ITPP941-ubuntu/actions/workflows/driver.yml/badge.svg?branch=main)](https://github.com/beau6183/munbyn-ITPP941-ubuntu/actions/workflows/driver.yml)
 
 This independent project is unaffiliated with Munbyn. Munbyn does not
 endorse or support it. All trademarks belong to their respective owners.
+
+## Architecture support
+
+The Python filter uses distribution packages and requires no proprietary
+driver. Only the optional vendor comparison requires a compatible Munbyn binary.
+
+| Architecture | Physical printer testing |
+| --- | --- |
+| AMD64 (x86_64) | Printed 4×6 labels on Ubuntu 26.04 using pre-rendered output sent as raw jobs. |
+| ARM64 (aarch64) | Expected to work. Physical printing remains unverified. |
+
+GitHub Actions runs offline tests on native Ubuntu 24.04 runners for both
+architectures. The tests exercise raster conversion, PPD validation, PDF
+rendering for both label sizes, preview generation and staged installation.
+They also simulate macOS setup commands. USB printing and automatic filtering
+through a shared queue still need end-to-end testing on each target setup.
 
 ## License and contributions
 

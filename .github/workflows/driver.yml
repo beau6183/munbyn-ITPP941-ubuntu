@@ -1,0 +1,37 @@
+name: Driver tests
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    name: Offline tests (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify architecture and install distribution packages
+        run: |
+          test "$(dpkg --print-architecture)" = "${{ matrix.arch }}"
+          sudo apt-get update
+          sudo apt-get install -y cups cups-filters ghostscript python3-pil
+      - name: Test the filter and render both label sizes
+        run: |
+          export PATH=/usr/sbin:/usr/bin:/bin
+          ./offline.sh
+          DESTDIR="$RUNNER_TEMP/stage" ./install.sh
+          test -x "$RUNNER_TEMP/stage/usr/lib/cups/filter/itpp941.py"
+          test -s "$RUNNER_TEMP/stage/usr/share/ppd/itpp941/itpp941.ppd"
+      - name: Test setup logic with simulated macOS commands
+        run: bash test-setup-macos.sh
