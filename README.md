@@ -7,6 +7,25 @@ Experimental CUPS filter for the Munbyn ITPP941 (203 dpi).
 This independent project is unaffiliated with Munbyn. Munbyn does not
 endorse or support it. All trademarks belong to their respective owners.
 
+## Set up a USB printer on Ubuntu Desktop
+
+1. Plug in the 203 dpi ITPP941, load gap labels and turn it on.
+2. Open [Releases](https://github.com/beau6183/munbyn-ITPP941-ubuntu/releases)
+   and download the **.deb** from alpha 2 or newer. Open it with Ubuntu
+   App Center and click **Install**. The same file supports AMD64 and ARM64.
+3. Open **Munbyn Printer Setup** from Applications. Choose the USB device
+   and your label size. Leave sharing off for a local printer.
+4. Click **Set up Munbyn_Labels** and approve the Ubuntu password prompt.
+   You can then print one optional alignment label.
+5. Select **Munbyn_Labels** in your application's print dialog. Check the
+   paper size before printing. Existing queues and system defaults stay intact.
+
+If no printer appears, reconnect USB and click **Find printers**. Use a
+desktop account authorized to manage printers. Sharing also requires the
+Ubuntu print server to allow network access. To adjust an existing queue,
+use Ubuntu Settings → Printers. Remove the queue there before uninstalling
+the package. Keep the package installed while any queue uses this filter.
+
 ## Architecture support
 
 The Python filter uses distribution packages and requires no proprietary
@@ -80,13 +99,13 @@ the printer applies feed direction.
 
 ## Installation for later testing
 
-`DESTDIR="$(mktemp -d)" ./install.sh` stages the two files privately.
+`DESTDIR="$(mktemp -d)" ./install.sh` stages the driver and desktop app privately.
 Running `sudo ./install.sh` installs them under /usr and replaces any prior
 independent filter at those paths. It does not create or change queues.
 Validate with `cupstestppd /usr/share/ppd/itpp941/itpp941.ppd`.
 After checking stock and pending jobs, use a separate unshared test queue
 with the existing USB URI and this PPD. Keep the original queue intact.
-For rollback remove only the new test queue and the two installed files
+For rollback remove only the new test queue and the installed files
 listed in install.sh if they were newly created.
 
 ## Connect a Mac to a shared Ubuntu queue
@@ -132,7 +151,7 @@ name in `sudo lpadmin -h localhost -x Munbyn_IPP`.
 
 On Ubuntu with the offline test dependencies and dpkg installed, run
 `./scripts/build-deb.sh` from the checkout. Install the resulting package
-with `sudo apt install ./dist/munbyn-itpp941_0.1.0.alpha.1_all.deb`.
+with `sudo apt install ./dist/munbyn-itpp941_0.1.0.alpha.2_all.deb`.
 The package leaves existing queues unchanged.
 
 ## Maintainer releases

@@ -4,7 +4,7 @@ Section: text
 Priority: optional
 Maintainer: Munbyn ITPP941 contributors <beau6183@users.noreply.github.com>
 Homepage: https://github.com/beau6183/munbyn-ITPP941-ubuntu
-Depends: cups, cups-filters, ghostscript, python3 (>= 3.8), python3-pil
+Depends: cups, cups-filters, ghostscript, python3 (>= 3.8), python3-pil, python3-cups, python3-gi, gir1.2-gtk-4.0, pkexec
 Description: Independent CUPS driver for the Munbyn ITPP941
  Converts grayscale CUPS raster to label printer commands for the
  203 dpi USB printer with 4x6 inch or 100 mm square gap labels.

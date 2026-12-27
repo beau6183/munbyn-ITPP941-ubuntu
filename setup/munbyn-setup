@@ -1,0 +1,148 @@
+#!/usr/bin/python3 -I
+"""Ubuntu desktop setup. Run as the signed-in user."""
+import os
+import re
+import subprocess
+import sys
+import threading
+
+import cups
+import gi
+
+gi.require_version("Gtk", "4.0")
+from gi.repository import GLib, Gtk
+
+PPD = "/usr/share/ppd/itpp941/itpp941.ppd"
+QUEUE = "Munbyn_Labels"
+SIZES = ("w288h432", "w283h283")
+
+
+def connection():
+    return cups.Connection(host="/run/cups/cups.sock", port=631)
+
+
+def discover():
+    client = connection()
+    devices = client.getDevices(timeout=6, include_schemes=["usb"])
+    return sorted(uri for uri in devices if re.fullmatch(
+        r"usb://munbyn/itpp941(?:\?[^\s]*)?", uri, re.I))
+
+
+def setup(uri, size, shared):
+    if uri not in discover() or size not in SIZES:
+        raise ValueError("Reconnect the printer and select Find printers again.")
+    queues = connection().getPrinters()
+    for key, info in queues.items():
+        if key.lower() == QUEUE.lower():
+            if (info.get("device-uri") == uri and
+                    info.get("printer-make-and-model") == "Munbyn ITPP941 203 dpi independent"):
+                return "Existing queue found. Its paper size and sharing settings are unchanged."
+            raise ValueError("Munbyn_Labels is already in use. Check Printers in Settings.")
+    # Only lpadmin runs with elevated privileges. No shell or user-provided paths.
+    subprocess.run(["/usr/bin/pkexec", "/usr/sbin/lpadmin", "-h", "/run/cups/cups.sock",
+                    "-p", QUEUE, "-E", "-v", uri, "-P", PPD,
+                    "-o", "PageSize=" + size,
+                    "-o", "printer-is-shared=" + str(shared).lower()], check=True)
+    return ("Queue sharing enabled. Network access also requires CUPS server sharing."
+            if shared else "Ready for local printing.")
+
+
+def print_test():
+    settings = connection().getPrinters().get(QUEUE, {})
+    if settings.get("printer-make-and-model") != "Munbyn ITPP941 203 dpi independent":
+        raise ValueError("Check the installed printer in Ubuntu Settings.")
+    job = connection().printFile(QUEUE, "/usr/share/munbyn-itpp941/alignment.pdf",
+                                 "Alignment", {"copies": "1", "fit-to-page": "true",
+                                               "job-sheets": "none,none"})
+    return f"Submitted job {job}. Check the border, text and label feed."
+
+
+class Wizard(Gtk.ApplicationWindow):
+    def __init__(self, app):
+        super().__init__(application=app, title="Munbyn Printer Setup")
+        self.set_default_size(460, 440)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+        for side in ("top", "bottom", "start", "end"):
+            getattr(box, "set_margin_" + side)(24)
+        self.set_child(box)
+        title = Gtk.Label(label="Munbyn ITPP941 • 203 dpi", xalign=0)
+        title.add_css_class("title-2")
+        box.append(title)
+        self.status = Gtk.Label(xalign=0, wrap=True, max_width_chars=50)
+        box.append(self.status)
+        self.device = Gtk.DropDown()
+        self.size = Gtk.DropDown.new_from_strings(["4 × 6 inches", "100 × 100 mm"])
+        self.share = Gtk.CheckButton(label="Share this queue on a trusted network")
+        self.scan = Gtk.Button(label="Find printers")
+        self.add = Gtk.Button(label="Set up Munbyn_Labels")
+        self.add.add_css_class("suggested-action")
+        self.test = Gtk.Button(label="Print one alignment label")
+        self.form = [self.device, self.scan, Gtk.Label(label="Loaded gap labels", xalign=0),
+                     self.size, self.share, self.add]
+        for widget in self.form + [self.test]:
+            box.append(widget)
+        self.test.set_visible(False)
+        self.scan.connect("clicked", self.search)
+        self.add.connect("clicked", self.configure)
+        self.test.connect("clicked", lambda _: self.run_task(print_test, self.status.set_text))
+        self.search()
+
+    def run_task(self, action, done):
+        self.get_child().set_sensitive(False)
+
+        def finish(value, error):
+            self.get_child().set_sensitive(True)
+            if error:
+                self.status.set_text(error)
+            else:
+                done(value)
+            return False
+
+        def worker():
+            try:
+                result = action()
+            except subprocess.CalledProcessError as exc:
+                error = ("Authorization cancelled." if exc.returncode in (126, 127)
+                         else "Setup failed. Check CUPS and your printer administrator access.")
+                GLib.idle_add(finish, None, error)
+            except Exception as exc:
+                GLib.idle_add(finish, None, f"Check the USB cable and CUPS service. {exc}")
+            else:
+                GLib.idle_add(finish, result, None)
+
+        threading.Thread(target=worker, daemon=True).start()
+
+    def search(self, *_):
+        self.add.set_sensitive(False)
+        self.status.set_text("Looking for USB printers…")
+        self.run_task(discover, self.found)
+
+    def found(self, devices):
+        self.uris = devices
+        self.device.set_model(Gtk.StringList.new(devices))
+        if devices:
+            self.device.set_selected(0)
+            self.add.set_sensitive(True)
+            self.status.set_text("Choose your USB printer and loaded stock. Existing queues stay unchanged.")
+        else:
+            self.status.set_text("No ITPP941 found. Connect USB, turn on the printer and try again.")
+
+    def configure(self, *_):
+        args = (self.uris[self.device.get_selected()], SIZES[self.size.get_selected()],
+                self.share.get_active())
+        self.status.set_text("Approve setup when Ubuntu asks for your password.")
+        self.run_task(lambda: setup(*args), self.ready)
+
+    def ready(self, message):
+        for widget in self.form:
+            widget.set_visible(False)
+        self.test.set_visible(True)
+        self.status.set_text("Choose Munbyn_Labels in your print dialog. " + message)
+
+
+if __name__ == "__main__":
+    if os.getuid() == 0:
+        sys.exit("Launch Munbyn Printer Setup as your desktop user.")
+    app = Gtk.Application(application_id="io.github.beau6183.MunbynSetup")
+    app.connect("activate", lambda app: (app.get_active_window() or Wizard(app)).present())
+    sys.exit(app.run(sys.argv))

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Munbyn Printer Setup
+Comment=Connect a USB ITPP941 and print an alignment label
+Exec=/usr/bin/munbyn-setup
+Icon=printer
+Terminal=false
+Categories=Settings;HardwareSettings;
+Keywords=Munbyn;USB;ITPP941;Thermal;Label;

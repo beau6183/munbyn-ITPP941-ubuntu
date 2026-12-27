@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-version=${1:-0.1.0~alpha.1}
+version=${1:-0.1.0~alpha.2}
 [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+(~(alpha|beta|rc)\.[0-9]+)?(\+git[0-9]+)?$ ]] || exit 2
 root=$(mktemp -d)
 trap 'rm -rf "$root"' EXIT

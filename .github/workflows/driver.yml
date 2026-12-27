@@ -33,7 +33,7 @@ jobs:
       - name: Build one package for both runners
         run: |
           sudo apt-get update
-          sudo apt-get install -y python3-pil
+          sudo apt-get install -y python3-pil ghostscript
           ./scripts/build-deb.sh "${{ steps.version.outputs.version }}"
           cd dist
           sha256sum *.deb > SHA256SUMS
