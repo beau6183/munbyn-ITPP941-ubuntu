@@ -119,10 +119,10 @@ class Wizard(Gtk.ApplicationWindow):
 
     def found(self, devices):
         self.uris = devices
+        self.add.set_sensitive(bool(devices))
         self.device.set_model(Gtk.StringList.new(devices))
         if devices:
             self.device.set_selected(0)
-            self.add.set_sensitive(True)
             self.status.set_text("Choose your USB printer and loaded stock. Existing queues stay unchanged.")
         else:
             self.status.set_text("No ITPP941 found. Connect USB, turn on the printer and try again.")
